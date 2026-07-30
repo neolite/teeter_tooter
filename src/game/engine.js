@@ -53,6 +53,10 @@ function movesAllowed(gang) {
 function step(state, orders, rng) {
   const s = state;
   s.turn += 1;
+  const logEvent = (e) => {
+    s.log.push({ turn: s.turn, ...e });
+    if (s.log.length > 300) s.log.splice(0, s.log.length - 300);
+  };
   const arrivals = new Map(); // districtId -> Map(gangId -> troops)
   const pendingRecruits = []; // { district, gangId, troops }
   const heatGain = new Map();
@@ -107,6 +111,9 @@ function step(state, orders, rng) {
   }
   for (const [id, claimants] of extortClaims) {
     if (claimants.length === 1) {
+      if (s.districts[id].tributeTo !== claimants[0]) {
+        logEvent({ type: 'extort', district: id, gangId: claimants[0] });
+      }
       s.districts[id].tributeTo = claimants[0];
       addHeat(claimants[0], C.HEAT_PER_EXTORT);
     }
@@ -164,6 +171,9 @@ function step(state, orders, rng) {
     }
     if (sides.length === 1) {
       // без боя: подкрепление или занятие пустого района
+      if (d.owner !== sides[0].gangId) {
+        logEvent({ type: 'capture', district: d.id, gangId: sides[0].gangId, from: d.owner });
+      }
       d.owner = sides[0].gangId;
       d.troops = sides[0].troops;
       d.tributeTo = null;
@@ -171,6 +181,14 @@ function step(state, orders, rng) {
     }
     const result = resolveBattle(sides, rng);
     if (result.winner) {
+      logEvent({
+        type: 'battle',
+        district: d.id,
+        winner: result.winner.gangId,
+        prevOwner: d.owner,
+        survivors: result.survivors,
+        sides: sides.map((x) => ({ gangId: x.gangId, troops: x.troops })),
+      });
       d.owner = result.winner.gangId;
       d.troops = result.survivors;
       d.tributeTo = null;
@@ -232,6 +250,7 @@ function step(state, orders, rng) {
     const troops = owned.reduce((sum, d) => sum + d.troops, 0);
     if (owned.length === 0 || troops === 0) {
       gang.alive = false;
+      logEvent({ type: 'eliminated', gangId: gang.id });
       for (const d of s.districts) {
         if (d.owner === gang.id) {
           d.owner = null;
