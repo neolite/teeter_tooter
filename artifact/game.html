@@ -6,6 +6,7 @@
     --panel-2: #262119;
     --line: #383025;
     --brass: #c9a227;
+    --brass-hi: #e6c14a;
     --brass-dim: #8a7120;
     --text: #d9d0bc;
     --muted: #9b8f7a;
@@ -17,184 +18,157 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--asphalt);
+    background: radial-gradient(ellipse at 50% -10%, #1c1812 0%, var(--asphalt) 55%);
+    min-height: 100vh;
     color: var(--text);
     font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    min-height: 100vh;
   }
-  .serif { font-family: Georgia, "Times New Roman", serif; }
 
-  .app {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 18px 16px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  .app { max-width: 1010px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
   header.masthead {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 2px solid var(--line);
-    padding-bottom: 10px;
-    flex-wrap: wrap;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    border-bottom: 2px solid var(--line); padding-bottom: 9px; flex-wrap: wrap;
   }
   .masthead h1 {
-    font-family: Georgia, serif;
-    font-size: 26px;
-    letter-spacing: 0.18em;
-    margin: 0;
-    color: var(--brass);
-    text-transform: uppercase;
-    text-wrap: balance;
+    font-family: Georgia, serif; font-size: 25px; letter-spacing: 0.18em; margin: 0;
+    color: var(--brass); text-transform: uppercase;
   }
   .masthead .sub { color: var(--muted); font-size: 13px; }
 
+  /* подсказка-строка: всегда говорит, что делать дальше */
+  .hintbar {
+    background: linear-gradient(180deg, #2b2416, #241f13);
+    border: 1px solid var(--brass-dim);
+    border-radius: 5px;
+    padding: 9px 13px;
+    font-size: 14px;
+    display: flex; align-items: center; gap: 10px;
+    min-height: 42px;
+  }
+  .hintbar .step {
+    flex: 0 0 auto;
+    background: var(--brass); color: #171204;
+    font-weight: 800; font-size: 12px;
+    border-radius: 999px; padding: 2px 9px;
+    letter-spacing: 0.05em;
+  }
+  .hintbar .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin: 0 1px -1px 3px; border: 1px dashed; }
+
   .layout { display: flex; gap: 16px; align-items: flex-start; }
   .map-wrap { flex: 1 1 auto; min-width: 0; }
-  svg.city { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: #100e0b; border-radius: 4px; }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  svg.city { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: #0e0c09; border-radius: 5px; }
+  svg.city g[data-id] { cursor: pointer; }
+  svg.city g[data-id]:hover { filter: brightness(1.35); }
+  .tgt { stroke-dasharray: 6 4; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tgt { animation: march 0.9s linear infinite; }
+    @keyframes march { to { stroke-dashoffset: -10; } }
+    .overlay { animation: fade 0.22s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
   .legend .chip { display: inline-flex; align-items: center; gap: 5px; }
   .legend .sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; border: 1px solid #000; }
 
-  .panel {
-    flex: 0 0 320px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-variant-numeric: tabular-nums;
-  }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 11px 12px;
-  }
+  .panel { flex: 0 0 330px; display: flex; flex-direction: column; gap: 10px; font-variant-numeric: tabular-nums; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 12px 13px; }
+  .card.action { border-color: var(--brass); box-shadow: 0 0 0 1px rgba(201,162,39,0.25), 0 6px 22px rgba(0,0,0,0.35); }
   .card h3 {
-    margin: 0 0 8px;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 600;
+    margin: 0 0 9px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700;
   }
+  .card.action h3 { color: var(--brass); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .stat .k { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+  .stat .v { font-size: 19px; font-weight: 700; line-height: 1.2; }
+  .stat .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .heatline { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 7px; margin-top: 2px; font-size: 13px; }
+  .heat-ok { color: var(--good); } .heat-warn { color: var(--brass); } .heat-bad { color: var(--bad); }
+
   .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
   .row .v { font-weight: 600; }
-  .heat-ok { color: var(--good); }
-  .heat-warn { color: var(--brass); }
-  .heat-bad { color: var(--bad); }
 
   button {
-    font: inherit;
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 7px 10px;
-    cursor: pointer;
-    text-align: left;
+    font: inherit; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 5px;
+    padding: 8px 11px; cursor: pointer; text-align: left;
   }
-  button:hover:not(:disabled) { border-color: var(--brass-dim); }
+  button:hover:not(:disabled) { border-color: var(--brass-dim); background: #2b251b; }
   button:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
   button:disabled { opacity: 0.45; cursor: default; }
   button.primary {
-    background: var(--brass);
-    color: #171204;
-    font-weight: 700;
-    text-align: center;
-    letter-spacing: 0.06em;
-    padding: 11px;
+    background: linear-gradient(180deg, #dab435, var(--brass));
+    color: #171204; font-weight: 800; text-align: center;
+    letter-spacing: 0.07em; padding: 13px; font-size: 15px;
+    text-transform: uppercase; border-color: #a88620;
   }
-  button.primary:hover:not(:disabled) { background: #dab435; }
-  button.on { border-color: var(--brass); color: var(--brass); }
+  button.primary:hover:not(:disabled) { background: linear-gradient(180deg, #e8c34a, #d4ac2e); }
+  button.on { border-color: var(--brass); color: var(--brass-hi); background: #2b2517; }
   button.wide { width: 100%; }
   .btncol { display: flex; flex-direction: column; gap: 6px; }
 
-  .orders li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 3px 0; }
-  .orders { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-  .orders .x { background: none; border: none; color: var(--bad); padding: 2px 6px; font-size: 14px; }
+  .uprow { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+  .pips { letter-spacing: 2px; font-size: 11px; color: var(--brass); }
+  .cost { color: var(--muted); font-size: 13px; }
+  button.on .cost { color: var(--brass-hi); }
+
+  .orders { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .orders li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dashed #2e2820; }
+  .orders li:last-child { border-bottom: none; }
+  .orders .tag { display: inline-block; min-width: 62px; text-align: center; font-size: 11px; border-radius: 3px; padding: 1px 6px; margin-right: 6px; font-weight: 700; letter-spacing: 0.03em; }
+  .tag.atk { background: #3a221f; color: #d98a80; }
+  .tag.cap { background: #362d15; color: var(--brass-hi); }
+  .tag.mov { background: #24301f; color: #a3c186; }
+  .tag.trb { background: #223038; color: #8fbcd0; }
+  .orders .x { background: none; border: none; color: var(--bad); padding: 2px 7px; font-size: 15px; }
+
   .hint { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
-
   input[type=range] { width: 100%; accent-color: var(--brass); }
+  .bigrange b { color: var(--brass-hi); font-size: 17px; }
+  .prob { font-weight: 800; }
+  .prob.good { color: var(--good); } .prob.mid { color: var(--brass); } .prob.bad { color: var(--bad); }
 
-  /* overlays */
-  .overlay {
-    position: fixed; inset: 0;
-    background: rgba(8, 7, 5, 0.82);
-    display: flex; align-items: center; justify-content: center;
-    padding: 18px; z-index: 10;
-  }
+  .overlay { position: fixed; inset: 0; background: rgba(8,7,5,0.84); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 10; }
   .paper {
-    background: var(--paper);
-    color: var(--ink);
-    max-width: 600px;
-    width: 100%;
-    max-height: 88vh;
-    overflow-y: auto;
-    padding: 26px 30px 22px;
-    box-shadow: 0 18px 60px rgba(0,0,0,0.7);
+    background: var(--paper); color: var(--ink); max-width: 600px; width: 100%;
+    max-height: 88vh; overflow-y: auto; padding: 26px 30px 22px;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.75);
     font-family: Georgia, "Times New Roman", serif;
   }
-  .paper .mast {
-    text-align: center;
-    font-size: 30px;
-    letter-spacing: 0.1em;
-    font-weight: 700;
-    border-bottom: 3px double var(--ink);
-    padding-bottom: 6px;
-    text-transform: uppercase;
-  }
-  .paper .dateline {
-    display: flex; justify-content: space-between;
-    font-size: 12px;
-    border-bottom: 1px solid var(--ink);
-    padding: 4px 2px 3px;
-    margin-bottom: 14px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
+  .paper .mast { text-align: center; font-size: 30px; letter-spacing: 0.1em; font-weight: 700; border-bottom: 3px double var(--ink); padding-bottom: 6px; text-transform: uppercase; }
+  .paper .dateline { display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px solid var(--ink); padding: 4px 2px 3px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.08em; }
   .paper h2.head { font-size: 24px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
   .paper .story { font-size: 14.5px; margin: 0 0 12px; }
   .paper .item { border-top: 1px solid rgba(26,22,19,0.35); padding-top: 9px; margin-top: 9px; }
   .paper .item h4 { font-size: 16.5px; margin: 0 0 3px; }
   .paper .item p { font-size: 13px; margin: 0; color: #3a332c; }
-  .paper .foot {
-    border-top: 3px double var(--ink);
-    margin-top: 16px; padding-top: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    font-size: 14px;
-  }
-  .paper button {
-    background: var(--ink); color: var(--paper);
-    border: none; font-family: inherit;
-    padding: 9px 16px; letter-spacing: 0.06em;
-  }
+  .paper .foot { border-top: 3px double var(--ink); margin-top: 16px; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+  .paper button { background: var(--ink); color: var(--paper); border: none; font-family: inherit; padding: 10px 18px; letter-spacing: 0.06em; }
   .paper button:hover { background: #322a23; }
 
-  .setup .paper { max-width: 520px; }
-  .choices { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .setup .paper { max-width: 540px; }
+  .choices { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
   .choices button { background: transparent; border: 1px solid var(--ink); color: var(--ink); font-family: inherit; }
   .choices button.on { background: var(--ink); color: var(--paper); }
-  .setup ul { font-size: 13.5px; padding-left: 20px; margin: 6px 0 14px; }
-  .setup .lbl { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 12px; font-weight: 700; }
+  .setup .lbl { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 14px; font-weight: 700; }
+  .howto { display: flex; gap: 10px; margin: 12px 0 2px; }
+  .howto div { flex: 1; font-size: 12.5px; border: 1px solid rgba(26,22,19,0.4); padding: 8px 9px; }
+  .howto b { display: block; font-size: 13px; margin-bottom: 3px; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 880px) {
     .layout { flex-direction: column; }
     .panel { flex: 1 1 auto; width: 100%; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .overlay { animation: fade 0.25s ease; }
-    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .howto { flex-direction: column; }
   }
 </style>
 
 <div class="app">
   <header class="masthead">
     <h1>Сухой закон</h1>
-    <div class="sub">стратегия одновременных ходов · вы — банда «Синдикат»</div>
+    <div class="sub">одновременные ходы · вы — <span style="color:var(--brass)">«Синдикат»</span></div>
   </header>
+  <div class="hintbar" id="hint"></div>
   <div class="layout">
     <div class="map-wrap">
       <div id="map"></div>
@@ -216,41 +190,30 @@
 
   var GANGS = [
     { name: 'Синдикат', color: '#c9a227' },
-    { name: 'Красная рука', color: '#a03c34' },
+    { name: 'Красная рука', color: '#b3554a' },
     { name: 'Портовые', color: '#5b7f9e' },
     { name: 'Северные', color: '#6f8352' },
   ];
   var TYPES = {
-    residential: { ru: 'жилой', fill: '#242b21' },
-    business: { ru: 'деловой', fill: '#2e2a1a' },
-    industrial: { ru: 'промышленный', fill: '#2e241d' },
-    downtown: { ru: 'центр', fill: '#2a2130' },
+    residential: { ru: 'жилой', fill: '#20251d' },
+    business: { ru: 'деловой', fill: '#282415' },
+    industrial: { ru: 'промышленный', fill: '#2a1f18' },
+    downtown: { ru: 'центр', fill: '#251c2b' },
   };
   var CELL = 52;
 
-  var G = null;          // состояние движка
-  var rngMatch = null;
-  var aiTypes = [];      // 'player' | 'baseline' | 'capo'
-  var orders = null;     // приказы игрока на эту ночь
-  var selected = null;   // выбранный район
-  var action = null;     // { from, to } — карточка отправки бойцов
-  var thinking = false;
+  var G = null, rngMatch = null, aiTypes = [], orders = null;
+  var selected = null, action = null, thinking = false, flash = null;
 
   var elMap = document.getElementById('map');
   var elPanel = document.getElementById('panel');
   var elLegend = document.getElementById('legend');
   var elOverlay = document.getElementById('overlay-root');
+  var elHint = document.getElementById('hint');
 
-  function freshOrders() {
-    return { moves: [], recruits: [], extorts: [], upgrades: [], hire: 0 };
-  }
-  function gname(id) {
-    if (id === null || id === undefined) return 'местные';
-    return '«' + GANGS[id].name + '»';
-  }
-  function corner(d) {
-    return 'на углу ' + (d.x + 1) + '-й и ' + (d.y + 1) + '-й';
-  }
+  function freshOrders() { return { moves: [], recruits: [], extorts: [], upgrades: [], hire: 0 }; }
+  function gname(id) { return (id === null || id === undefined) ? 'местные' : '«' + GANGS[id].name + '»'; }
+  function corner(d) { return 'на углу ' + (d.x + 1) + '-й и ' + (d.y + 1) + '-й'; }
   function committedCash() {
     var c = 0;
     orders.recruits.forEach(function (r) { c += r.troops * C.RECRUIT_COST; });
@@ -260,55 +223,105 @@
   }
   function availableCash() { return G.gangs[0].cash - committedCash(); }
   function moveLimit() { return E.movesAllowed(G.gangs[0]); }
+  function movesLeft() { return moveLimit() - orders.moves.length; }
+
+  // ---------- подсказка ----------
+  function renderHint() {
+    var html;
+    if (flash) {
+      html = '<span class="step">!</span><span>' + flash + '</span>';
+    } else if (action) {
+      html = '<span class="step">шаг 3</span><span>Выберите, сколько бойцов отправить, и подтвердите приказ.</span>';
+    } else if (selected !== null) {
+      html = '<span class="step">шаг 2</span><span>Кликните подсвеченную цель:' +
+        '<span class="sw" style="border-color:#e05c4e"></span>атака' +
+        '<span class="sw" style="border-color:#e6c14a"></span>захват/дань' +
+        '<span class="sw" style="border-color:#8fbf6f"></span>переброска своим.</span>';
+    } else if (orders.moves.length || orders.extorts.length || orders.recruits.length) {
+      html = '<span class="step">готово?</span><span>Приказы приняты. Добавьте ещё или жмите <b style="color:var(--brass-hi)">«В ночь»</b> — противники ходят одновременно с вами.</span>';
+    } else {
+      html = '<span class="step">шаг 1</span><span>Кликните свой район (золотой) — или сразу цель рядом с ним. Приказов движения за ночь: <b>' + moveLimit() + '</b>.</span>';
+    }
+    elHint.innerHTML = html;
+  }
+  function flashMsg(m) {
+    flash = m; renderHint();
+    setTimeout(function () { flash = null; renderHint(); }, 2600);
+  }
 
   // ---------- карта ----------
+  function troopPill(x, y, troops, color, textColor) {
+    var wpx = troops >= 100 ? 34 : troops >= 10 ? 27 : 20;
+    return '<rect x="' + (x + CELL / 2 - wpx / 2) + '" y="' + (y + CELL / 2 - 10) + '" width="' + wpx +
+      '" height="18" rx="9" fill="#0d0b08" fill-opacity="0.82" stroke="' + color + '" stroke-width="1.3"/>' +
+      '<text x="' + (x + CELL / 2) + '" y="' + (y + CELL / 2 + 4) +
+      '" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + textColor + '">' + troops + '</text>';
+  }
+
   function renderMap() {
     var w = C.MAP_WIDTH * CELL, h = C.MAP_HEIGHT * CELL;
     var neighbors = selected !== null ? E.neighborsOf(selected) : [];
     var s = '<svg class="city" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Карта города">';
+    s += '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">' +
+      '<path d="M0,0 L8,4 L0,8 z" fill="#e6c14a"/></marker></defs>';
     G.districts.forEach(function (d) {
       var x = d.x * CELL, y = d.y * CELL;
-      var stroke = d.owner !== null ? GANGS[d.owner].color : '#3a342a';
-      var sw = d.owner !== null ? 2.2 : 0.8;
-      s += '<g data-id="' + d.id + '" style="cursor:pointer">';
-      s += '<rect x="' + (x + 1.5) + '" y="' + (y + 1.5) + '" width="' + (CELL - 3) + '" height="' + (CELL - 3) +
-        '" rx="3" fill="' + TYPES[d.type].fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+      s += '<g data-id="' + d.id + '">';
+      // тип района — базовая заливка
+      s += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) +
+        '" rx="4" fill="' + TYPES[d.type].fill + '" stroke="#000" stroke-width="0.6"/>';
+      // владелец — цветная плашка поверх
+      if (d.owner !== null) {
+        s += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) +
+          '" rx="4" fill="' + GANGS[d.owner].color + '" fill-opacity="' + (d.owner === 0 ? 0.30 : 0.22) +
+          '" stroke="' + GANGS[d.owner].color + '" stroke-width="' + (d.owner === 0 ? 2.6 : 2) + '"/>';
+      }
+      // подсветка выбранного и целей
       if (d.id === selected) {
-        s += '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="' + (CELL - 8) + '" height="' + (CELL - 8) +
-          '" rx="2" fill="none" stroke="#f0e6cc" stroke-width="1.4" stroke-dasharray="4 3"/>';
-      } else if (neighbors.indexOf(d.id) >= 0 && d.owner !== 0) {
-        s += '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="' + (CELL - 8) + '" height="' + (CELL - 8) +
-          '" rx="2" fill="none" stroke="#c9a227" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.8"/>';
+        s += '<rect class="tgt" x="' + (x + 4.5) + '" y="' + (y + 4.5) + '" width="' + (CELL - 9) + '" height="' + (CELL - 9) +
+          '" rx="3" fill="none" stroke="#f5ecd2" stroke-width="1.8"/>';
+      } else if (neighbors.indexOf(d.id) >= 0) {
+        var tc2 = d.owner === 0 ? '#8fbf6f' : (d.owner === null ? '#e6c14a' : '#e05c4e');
+        s += '<rect class="tgt" x="' + (x + 4.5) + '" y="' + (y + 4.5) + '" width="' + (CELL - 9) + '" height="' + (CELL - 9) +
+          '" rx="3" fill="none" stroke="' + tc2 + '" stroke-width="1.7"/>';
       }
-      var tc = d.owner !== null ? '#efe6cf' : '#8d8672';
-      s += '<text x="' + (x + CELL / 2) + '" y="' + (y + CELL / 2 + 5) +
-        '" text-anchor="middle" font-size="15" font-weight="700" fill="' + tc + '">' + d.troops + '</text>';
-      var isHq = G.gangs.some(function (g) { return g.alive && g.hq === d.id; });
-      if (isHq) {
-        s += '<text x="' + (x + CELL - 9) + '" y="' + (y + 14) + '" font-size="10" fill="' + stroke + '">★</text>';
+      // бойцы — плашка
+      var pc = d.owner !== null ? GANGS[d.owner].color : '#5a5344';
+      var tcol = d.owner !== null ? '#f2e9d2' : '#a89a80';
+      s += troopPill(x, y, d.troops, pc, tcol);
+      // доход
+      s += '<text x="' + (x + CELL / 2) + '" y="' + (y + CELL - 6) + '" text-anchor="middle" font-size="9.5" fill="#877e69">$' + d.income + '</text>';
+      // штаб
+      var hqOwner = null;
+      G.gangs.forEach(function (g) { if (g.alive && g.hq === d.id) hqOwner = g.id; });
+      if (hqOwner !== null) {
+        s += '<text x="' + (x + CELL / 2) + '" y="' + (y + 14) + '" text-anchor="middle" font-size="11" fill="' + GANGS[hqOwner].color + '">★</text>';
       }
+      // дань
       if (d.owner === null && d.tributeTo !== null) {
-        s += '<text x="' + (x + 6) + '" y="' + (y + 15) + '" font-size="11" font-weight="700" fill="' +
-          GANGS[d.tributeTo].color + '">$</text>';
+        s += '<text x="' + (x + 8) + '" y="' + (y + 16) + '" font-size="12" font-weight="800" fill="' + GANGS[d.tributeTo].color + '">$</text>';
       }
-      var rec = orders.recruits.some(function (r) { return r.district === d.id; });
-      if (rec) {
-        s += '<text x="' + (x + CELL / 2) + '" y="' + (y + CELL - 7) + '" text-anchor="middle" font-size="10" fill="#9dbb7d">+рекруты</text>';
+      // отметка вербовки
+      if (orders.recruits.some(function (r) { return r.district === d.id; })) {
+        s += '<text x="' + (x + CELL - 7) + '" y="' + (y + 16) + '" text-anchor="end" font-size="11" font-weight="800" fill="#9dbb7d">+</text>';
       }
       s += '<title>' + TYPES[d.type].ru + ' · доход $' + d.income + ' · ' +
-        (d.owner !== null ? gname(d.owner) : 'нейтральный') + '</title>';
+        (d.owner !== null ? gname(d.owner) : (d.tributeTo !== null ? 'платит дань ' + gname(d.tributeTo) : 'нейтральный')) + '</title>';
       s += '</g>';
     });
-    // стрелки приказов движения
+    // стрелки приказов
     orders.moves.forEach(function (m) {
       var a = G.districts[m.from], b = G.districts[m.to];
       var x1 = a.x * CELL + CELL / 2, y1 = a.y * CELL + CELL / 2;
       var x2 = b.x * CELL + CELL / 2, y2 = b.y * CELL + CELL / 2;
-      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
-        '" stroke="#c9a227" stroke-width="2.5" stroke-dasharray="5 4" opacity="0.9" pointer-events="none"/>';
-      s += '<circle cx="' + mx + '" cy="' + my + '" r="9" fill="#c9a227" pointer-events="none"/>';
-      s += '<text x="' + mx + '" y="' + (my + 3.5) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#171204" pointer-events="none">' + m.troops + '</text>';
+      var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+      var ux = dx / len, uy = dy / len;
+      var sx = x1 + ux * 14, sy = y1 + uy * 14, ex = x2 - ux * 16, ey = y2 - uy * 16;
+      s += '<line x1="' + sx + '" y1="' + sy + '" x2="' + ex + '" y2="' + ey +
+        '" stroke="#e6c14a" stroke-width="3" marker-end="url(#arr)" opacity="0.95" pointer-events="none"/>';
+      var mx = (sx + ex) / 2, my = (sy + ey) / 2;
+      s += '<rect x="' + (mx - 13) + '" y="' + (my - 9) + '" width="26" height="18" rx="9" fill="#e6c14a" pointer-events="none"/>' +
+        '<text x="' + mx + '" y="' + (my + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#171204" pointer-events="none">' + m.troops + '</text>';
     });
     s += '</svg>';
     elMap.innerHTML = s;
@@ -317,150 +330,189 @@
       if (g) onCell(parseInt(g.getAttribute('data-id'), 10));
     });
 
-    elLegend.innerHTML = Object.keys(TYPES).map(function (t) {
-      return '<span class="chip"><span class="sw" style="background:' + TYPES[t].fill + '"></span>' + TYPES[t].ru + '</span>';
-    }).join('') +
-      '<span class="chip">★ штаб</span><span class="chip">$ дань</span>' +
+    elLegend.innerHTML =
       G.gangs.filter(function (g) { return g.alive; }).map(function (g) {
-        return '<span class="chip"><span class="sw" style="background:' + GANGS[g.id].color + '"></span>' + GANGS[g.id].name + '</span>';
-      }).join('');
+        return '<span class="chip"><span class="sw" style="background:' + GANGS[g.id].color + '"></span>' + GANGS[g.id].name + (g.id === 0 ? ' (вы)' : '') + '</span>';
+      }).join('') +
+      '<span class="chip">★ штаб</span><span class="chip">$ в углу — платит дань</span><span class="chip">цифра — бойцы, $ внизу — доход</span>';
   }
 
   function onCell(id) {
-    if (thinking || G.winner !== null) return;
+    if (thinking || !G || G.winner !== null) return;
     var d = G.districts[id];
-    if (action) { action = null; }
+    if (action) action = null;
     if (d.owner === 0) {
       selected = (selected === id) ? null : id;
     } else if (selected !== null && E.neighborsOf(selected).indexOf(id) >= 0) {
       action = { from: selected, to: id };
     } else {
-      selected = null;
+      // умный выбор: клик по чужому району сам найдёт ваш соседний с бойцами
+      var adj = E.neighborsOf(id).filter(function (n) {
+        var nd = G.districts[n];
+        return nd.owner === 0 && nd.troops > 1;
+      });
+      if (adj.length > 0) {
+        adj.sort(function (a, b) { return G.districts[b].troops - G.districts[a].troops; });
+        selected = adj[0];
+        action = { from: adj[0], to: id };
+      } else {
+        selected = null;
+        flashMsg('Рядом с этим районом нет ваших бойцов — доберитесь до него по соседним клеткам.');
+      }
     }
     renderAll();
   }
 
   // ---------- панель ----------
-  function heatClass(h) { return h <= 5 ? 'heat-ok' : h <= 15 ? 'heat-warn' : 'heat-bad'; }
+  function heatClass(hv) { return hv <= 5 ? 'heat-ok' : hv <= 15 ? 'heat-warn' : 'heat-bad'; }
+  function probClass(p) { return p >= 0.65 ? 'good' : p >= 0.45 ? 'mid' : 'bad'; }
 
   function renderPanel() {
     var me = G.gangs[0];
     var owned = E.ownedDistricts(G, 0);
-    var troops = owned.reduce(function (s, d) { return s + d.troops; }, 0);
-    var income = owned.reduce(function (s, d) { return s + d.income; }, 0);
+    var troops = owned.reduce(function (sum, d) { return sum + d.troops; }, 0);
+    var income = owned.reduce(function (sum, d) { return sum + d.income; }, 0);
     var committed = committedCash();
     var html = '';
 
-    html += '<div class="card"><h3>Гроссбух · ночь ' + (G.turn + 1) + '</h3>' +
-      '<div class="row"><span>Казна</span><span class="v">$' + me.cash +
-      (committed ? ' <span style="color:var(--muted)">−$' + committed + '</span>' : '') + '</span></div>' +
-      '<div class="row"><span>Доход районов</span><span class="v">~$' + income + '/ночь</span></div>' +
-      '<div class="row"><span>Бойцы · районы</span><span class="v">' + troops + ' · ' + owned.length + '</span></div>' +
-      '<div class="row"><span>Внимание полиции</span><span class="v ' + heatClass(me.heat) + '">' + me.heat + '</span></div>' +
-      '<div class="row"><span>Приказы движения</span><span class="v">' + orders.moves.length + ' / ' + moveLimit() + '</span></div>' +
-      '</div>';
+    if (action) html += renderActionCard();
+    else if (selected !== null) html += renderSelectedCard();
 
-    // контекст: выбранный район / карточка действия
-    if (action) {
-      html += renderActionCard();
-    } else if (selected !== null) {
-      var d = G.districts[selected];
-      var cap = Math.round(C.MAX_RECRUITS_PER_TURN * C.DISTRICT_TYPES[d.type].recruitBonus);
-      var afford = Math.floor(availableCash() / C.RECRUIT_COST);
-      var n = Math.min(cap, afford);
-      var already = orders.recruits.some(function (r) { return r.district === d.id; });
-      html += '<div class="card"><h3>Район ' + (d.x + 1) + '-' + (d.y + 1) + ' · ' + TYPES[d.type].ru + '</h3>' +
-        '<div class="row"><span>Доход</span><span class="v">$' + d.income + '</span></div>' +
-        '<div class="row"><span>Бойцов</span><span class="v">' + d.troops + '</span></div>' +
-        '<div class="btncol" style="margin-top:6px">';
-      if (already) {
-        html += '<button data-act="unrecruit">✕ Отменить вербовку</button>';
-      } else if (n > 0) {
-        html += '<button data-act="recruit">Вербовать ' + n + ' бойцов · $' + n * C.RECRUIT_COST + '</button>';
-      }
-      html += '</div><p class="hint">Кликните соседний район, чтобы отправить бойцов или обложить данью.</p></div>';
-    }
+    html += '<div class="card"><h3>Гроссбух · ночь ' + (G.turn + 1) + '</h3><div class="stats">' +
+      '<div class="stat"><div class="k">Казна</div><div class="v">$' + me.cash +
+      (committed ? ' <small>−$' + committed + ' на приказы</small>' : '') + '</div></div>' +
+      '<div class="stat"><div class="k">Доход районов</div><div class="v">$' + income + '<small>/ночь</small></div></div>' +
+      '<div class="stat"><div class="k">Бойцы</div><div class="v">' + troops + '</div></div>' +
+      '<div class="stat"><div class="k">Районы</div><div class="v">' + owned.length + '<small> из ' + G.districts.length + '</small></div></div>' +
+      '<div class="heatline"><span>Внимание полиции</span><span class="v ' + heatClass(me.heat) + '">' +
+      (me.heat <= 5 ? 'тихо' : me.heat <= 15 ? 'принюхиваются' : 'облавы') + ' · ' + me.heat + '</span></div>' +
+      '</div></div>';
 
-    // организация
     var upNames = { weapons: 'Оружие', business: 'Бизнес', corruption: 'Коррупция' };
+    var upHints = {
+      weapons: 'сила бойцов в перестрелках +15%',
+      business: 'доход с районов +12%',
+      corruption: 'полиция забывает быстрее',
+    };
     html += '<div class="card"><h3>Организация</h3><div class="btncol">';
     Object.keys(upNames).forEach(function (k) {
       var lvl = me.upgrades[k];
       var maxed = lvl >= C.UPGRADES[k].maxLevel;
       var cost = maxed ? 0 : E.upgradeCost(k, lvl);
       var on = orders.upgrades.indexOf(k) >= 0;
-      var dots = '';
-      for (var i = 0; i < C.UPGRADES[k].maxLevel; i++) dots += i < lvl ? '●' : '○';
-      var label = upNames[k] + ' ' + dots + (maxed ? ' · макс' : ' · $' + cost);
+      var pips = '';
+      for (var i = 0; i < C.UPGRADES[k].maxLevel; i++) pips += i < lvl ? '◆' : '◇';
       var can = on || (!maxed && availableCash() >= cost);
-      html += '<button data-act="upgrade" data-k="' + k + '" class="' + (on ? 'on' : '') + '" ' + (can ? '' : 'disabled') + '>' +
-        (on ? '✓ ' : '') + label + '</button>';
+      html += '<button data-act="upgrade" data-k="' + k + '" class="' + (on ? 'on' : '') + '" ' + (can ? '' : 'disabled') +
+        ' title="' + upHints[k] + '"><span class="uprow"><span>' + (on ? '✓ ' : '') + upNames[k] +
+        ' <span class="pips">' + pips + '</span></span><span class="cost">' + (maxed ? 'макс' : '$' + cost) + '</span></span></button>';
     });
     var hireOn = orders.hire > 0;
     var canHire = hireOn || availableCash() >= C.LIEUTENANT_COST;
-    html += '<button data-act="hire" class="' + (hireOn ? 'on' : '') + '" ' + (canHire ? '' : 'disabled') + '>' +
-      (hireOn ? '✓ ' : '') + 'Лейтенант (+1 приказ) · $' + C.LIEUTENANT_COST +
-      ' · есть: ' + me.lieutenants + '</button>';
+    html += '<button data-act="hire" class="' + (hireOn ? 'on' : '') + '" ' + (canHire ? '' : 'disabled') +
+      ' title="каждый лейтенант даёт +1 приказ движения за ночь"><span class="uprow"><span>' + (hireOn ? '✓ ' : '') +
+      'Лейтенант <span class="pips">' + '◆'.repeat(me.lieutenants) + '</span> · +1 приказ</span><span class="cost">$' + C.LIEUTENANT_COST + '</span></span></button>';
     html += '</div></div>';
 
-    // список приказов
     var items = [];
     orders.moves.forEach(function (m, i) {
       var b = G.districts[m.to];
-      var what = b.owner === null ? 'захват' : (b.owner === 0 ? 'переброска' : 'атака ' + gname(b.owner));
-      items.push('<li><span>' + m.troops + ' бойцов → ' + (b.x + 1) + '-' + (b.y + 1) + ' (' + what +
-        ')</span><button class="x" data-act="rmmove" data-i="' + i + '" aria-label="Отменить">✕</button></li>');
+      var tag, cls;
+      if (b.owner === null) { tag = 'захват'; cls = 'cap'; }
+      else if (b.owner === 0) { tag = 'усилить'; cls = 'mov'; }
+      else { tag = 'атака'; cls = 'atk'; }
+      items.push('<li><span><span class="tag ' + cls + '">' + tag + '</span>' + m.troops + ' бойцов → ' + (b.x + 1) + '-' + (b.y + 1) +
+        (b.owner !== null && b.owner !== 0 ? ' (' + GANGS[b.owner].name + ')' : '') +
+        '</span><button class="x" data-act="rmmove" data-i="' + i + '" aria-label="Отменить приказ">✕</button></li>');
     });
-    orders.extorts.forEach(function (id, i) {
-      var b = G.districts[id];
-      items.push('<li><span>дань с ' + (b.x + 1) + '-' + (b.y + 1) + '</span><button class="x" data-act="rmextort" data-i="' + i + '" aria-label="Отменить">✕</button></li>');
+    orders.extorts.forEach(function (id2, i) {
+      var b = G.districts[id2];
+      items.push('<li><span><span class="tag trb">дань</span>район ' + (b.x + 1) + '-' + (b.y + 1) +
+        '</span><button class="x" data-act="rmextort" data-i="' + i + '" aria-label="Отменить">✕</button></li>');
+    });
+    orders.recruits.forEach(function (r, i) {
+      var b = G.districts[r.district];
+      items.push('<li><span><span class="tag mov">рекруты</span>+' + r.troops + ' в ' + (b.x + 1) + '-' + (b.y + 1) +
+        '</span><button class="x" data-act="rmrecruit" data-i="' + i + '" aria-label="Отменить">✕</button></li>');
     });
     if (items.length) {
-      html += '<div class="card"><h3>Приказы на ночь</h3><ul class="orders">' + items.join('') + '</ul></div>';
+      html += '<div class="card"><h3>Приказы на ночь · движение ' + orders.moves.length + '/' + moveLimit() + '</h3><ul class="orders">' + items.join('') + '</ul></div>';
     }
 
+    var nOrders = orders.moves.length + orders.extorts.length + orders.recruits.length + orders.upgrades.length + orders.hire;
     html += '<button class="primary wide" data-act="end" ' + (thinking ? 'disabled' : '') + '>' +
-      (thinking ? 'Ночь опускается…' : 'Отдать приказы — ночь') + '</button>';
-    html += '<p class="hint">Ходы одновременные: банды отдают приказы вслепую, утром газета расскажет, чем кончилось.</p>';
+      (thinking ? 'Ночь опускается…' : 'В ночь' + (nOrders ? ' · приказов: ' + nOrders : ' (без приказов)')) + '</button>';
 
     elPanel.innerHTML = html;
-    elPanel.querySelectorAll('[data-act]').forEach(function (b) {
-      b.addEventListener('click', onPanelAction);
-    });
+    elPanel.querySelectorAll('[data-act]').forEach(function (b) { b.addEventListener('click', onPanelAction); });
     var slider = document.getElementById('troops-range');
     if (slider) {
       slider.addEventListener('input', function () {
         document.getElementById('troops-n').textContent = slider.value;
+        updateProb();
       });
     }
+  }
+
+  function renderSelectedCard() {
+    var d = G.districts[selected];
+    var cap = Math.round(C.MAX_RECRUITS_PER_TURN * C.DISTRICT_TYPES[d.type].recruitBonus);
+    var afford = Math.floor(availableCash() / C.RECRUIT_COST);
+    var n = Math.min(cap, afford);
+    var already = orders.recruits.some(function (r) { return r.district === d.id; });
+    var html = '<div class="card action"><h3>Ваш район ' + (d.x + 1) + '-' + (d.y + 1) + ' · ' + TYPES[d.type].ru + '</h3>' +
+      '<div class="row"><span>Бойцов здесь</span><span class="v">' + d.troops + '</span></div>' +
+      '<div class="row"><span>Доход</span><span class="v">$' + d.income + '/ночь</span></div>' +
+      '<div class="btncol" style="margin-top:8px">';
+    if (already) {
+      html += '<button data-act="unrecruit">✕ Отменить вербовку</button>';
+    } else if (n > 0) {
+      html += '<button data-act="recruit" title="новички придут к утру, в бою этой ночи не участвуют">Вербовать ' + n + ' бойцов · $' + n * C.RECRUIT_COST + '</button>';
+    }
+    html += '<button data-act="cancel">Снять выделение</button></div></div>';
+    return html;
+  }
+
+  function currentProb(nTroops) {
+    var b = G.districts[action.to];
+    var defW = b.owner !== null ? G.gangs[b.owner].upgrades.weapons : 0;
+    return Game.battle.winProbability(
+      Game.battle.basePower(nTroops, G.gangs[0].upgrades.weapons, false),
+      Game.battle.basePower(b.troops, defW, true)
+    );
+  }
+  function updateProb() {
+    var el = document.getElementById('prob-v');
+    var slider = document.getElementById('troops-range');
+    if (!el || !slider || !action) return;
+    var p = currentProb(parseInt(slider.value, 10));
+    el.textContent = Math.round(p * 100) + '%';
+    el.className = 'prob ' + probClass(p);
   }
 
   function renderActionCard() {
     var a = G.districts[action.from], b = G.districts[action.to];
     var free = a.troops - 1;
-    var def = Math.max(1, a.troops - 2);
-    var html = '<div class="card"><h3>' + (a.x + 1) + '-' + (a.y + 1) + ' → ' + (b.x + 1) + '-' + (b.y + 1) + '</h3>';
-    var movesLeft = moveLimit() - orders.moves.length;
-    if (b.owner !== 0) {
-      var defW = b.owner !== null ? G.gangs[b.owner].upgrades.weapons : 0;
-      var myW = G.gangs[0].upgrades.weapons;
-      var prob = Game.battle.winProbability(
-        Game.battle.basePower(def, myW, false),
-        Game.battle.basePower(b.troops, defW, true)
-      );
-      html += '<div class="row"><span>Оборона: ' + (b.owner !== null ? gname(b.owner) : 'местные') +
-        '</span><span class="v">' + b.troops + ' бойцов</span></div>' +
-        '<div class="row"><span>Шанс победы (' + def + ' бойцов)</span><span class="v">' + Math.round(prob * 100) + '%</span></div>';
+    var def = Math.min(Math.max(1, a.troops - 2), free);
+    var isOwn = b.owner === 0;
+    var title = isOwn ? 'Переброска' : (b.owner === null ? 'Захват района' : 'Атака на ' + gname(b.owner));
+    var html = '<div class="card action"><h3>' + title + ': ' + (a.x + 1) + '-' + (a.y + 1) + ' → ' + (b.x + 1) + '-' + (b.y + 1) + '</h3>';
+    var left = movesLeft();
+    if (!isOwn) {
+      var p = currentProb(def);
+      html += '<div class="row"><span>Оборона (' + (b.owner !== null ? GANGS[b.owner].name : 'местные') + ')</span><span class="v">' + b.troops + ' бойцов</span></div>' +
+        '<div class="row"><span>Шанс победы</span><span id="prob-v" class="prob ' + probClass(p) + '">' + Math.round(p * 100) + '%</span></div>';
     }
-    if (free >= 1 && movesLeft > 0) {
-      html += '<label style="display:block;margin-top:6px;font-size:13px">Отправить бойцов: <b id="troops-n">' + Math.min(def, free) + '</b>' +
-        '<input type="range" id="troops-range" min="1" max="' + free + '" value="' + Math.min(def, free) + '"></label>' +
-        '<div class="btncol" style="margin-top:8px"><button data-act="move">Выдвинуться ночью</button>';
+    if (free >= 1 && left > 0) {
+      html += '<label class="bigrange" style="display:block;margin-top:7px;font-size:13.5px">Отправить бойцов: <b id="troops-n">' + def + '</b> из ' + a.troops +
+        '<input type="range" id="troops-range" min="1" max="' + free + '" value="' + def + '" aria-label="Число бойцов"></label>' +
+        '<div class="btncol" style="margin-top:9px"><button data-act="move" class="on">' +
+        (isOwn ? '→ Перебросить' : '⚔ Выдвинуться ночью') + '</button>';
     } else {
-      html += '<p class="hint">' + (movesLeft <= 0 ? 'Лимит приказов движения исчерпан — нужен лейтенант.' : 'В районе слишком мало бойцов.') + '</p><div class="btncol">';
+      html += '<p class="hint">' + (left <= 0 ? 'Лимит приказов движения на эту ночь исчерпан — наймите лейтенанта (+1 приказ).' : 'В районе слишком мало бойцов: один всегда остаётся держать точку.') + '</p><div class="btncol" style="margin-top:6px">';
     }
     if (b.owner === null && b.tributeTo !== 0 && orders.extorts.indexOf(b.id) < 0) {
-      html += '<button data-act="extort">Обложить данью (без боя, 40% дохода)</button>';
+      html += '<button data-act="extort" title="без боя: район остаётся нейтральным, но платит вам 40% дохода">$ Обложить данью — без боя</button>';
     }
     html += '<button data-act="cancel">Отмена</button></div></div>';
     return html;
@@ -470,17 +522,14 @@
     var act = e.currentTarget.getAttribute('data-act');
     var me = G.gangs[0];
     if (act === 'end') return endTurn();
-    if (act === 'cancel') { action = null; }
+    if (act === 'cancel') { action = null; selected = null; }
     if (act === 'move') {
       var slider = document.getElementById('troops-range');
       var n = slider ? parseInt(slider.value, 10) : 1;
       orders.moves.push({ from: action.from, to: action.to, troops: n });
       action = null; selected = null;
     }
-    if (act === 'extort') {
-      orders.extorts.push(action.to);
-      action = null;
-    }
+    if (act === 'extort') { orders.extorts.push(action.to); action = null; selected = null; }
     if (act === 'recruit') {
       var d = G.districts[selected];
       var cap = Math.round(C.MAX_RECRUITS_PER_TURN * C.DISTRICT_TYPES[d.type].recruitBonus);
@@ -496,19 +545,24 @@
       if (i >= 0) orders.upgrades.splice(i, 1);
       else if (availableCash() >= E.upgradeCost(k, me.upgrades[k])) orders.upgrades.push(k);
     }
-    if (act === 'hire') {
-      orders.hire = orders.hire ? 0 : 1;
-    }
+    if (act === 'hire') orders.hire = orders.hire ? 0 : 1;
     if (act === 'rmmove') orders.moves.splice(parseInt(e.currentTarget.getAttribute('data-i'), 10), 1);
     if (act === 'rmextort') orders.extorts.splice(parseInt(e.currentTarget.getAttribute('data-i'), 10), 1);
+    if (act === 'rmrecruit') orders.recruits.splice(parseInt(e.currentTarget.getAttribute('data-i'), 10), 1);
     renderAll();
   }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && (action || selected !== null)) {
+      action = null; selected = null; renderAll();
+    }
+  });
 
   // ---------- ночь ----------
   function endTurn() {
     if (thinking) return;
     thinking = true;
-    renderPanel();
+    renderPanel(); renderHint();
     setTimeout(function () {
       var all = { 0: orders };
       G.gangs.forEach(function (g) {
@@ -528,34 +582,33 @@
   }
 
   function eventHeadlines(turn) {
-    var evs = G.log.filter(function (e) { return e.turn === turn; });
+    var evs = G.log.filter(function (ev) { return ev.turn === turn; });
     var out = [];
-    evs.forEach(function (e) {
-      if (e.type === 'eliminated') {
-        out.push({ w: 100, h: 'КОНЕЦ БАНДЫ ' + gname(e.gangId).toUpperCase(), p: 'Организация разгромлена. Город делит её кварталы.' });
-      } else if (e.type === 'battle') {
-        var d = G.districts[e.district];
-        var mine = e.winner === 0 || e.prevOwner === 0 || e.sides.some(function (s) { return s.gangId === 0; });
-        var held = e.winner === e.prevOwner && e.prevOwner !== null;
+    evs.forEach(function (ev) {
+      if (ev.type === 'eliminated') {
+        out.push({ w: 100, h: 'КОНЕЦ БАНДЫ ' + gname(ev.gangId).toUpperCase(), p: 'Организация разгромлена. Город делит её кварталы.' });
+      } else if (ev.type === 'battle') {
+        var d = G.districts[ev.district];
+        var mine = ev.winner === 0 || ev.prevOwner === 0 || ev.sides.some(function (sd) { return sd.gangId === 0; });
+        var held = ev.winner === ev.prevOwner && ev.prevOwner !== null;
         var h, p;
         if (held) {
-          h = gname(e.winner) + ' держит оборону ' + corner(d);
-          p = 'Штурм отбит. У победителя уцелело ' + e.survivors + ' бойцов.';
-        } else if (e.prevOwner === null) {
-          h = gname(e.winner) + ' сломили местных ' + corner(d);
-          p = 'Квартал (' + TYPES[d.type].ru + ') перешёл под контроль. Уцелело ' + e.survivors + ' бойцов.';
+          h = gname(ev.winner) + ' держит оборону ' + corner(d);
+          p = 'Штурм отбит. У победителя уцелело ' + ev.survivors + ' бойцов.';
+        } else if (ev.prevOwner === null) {
+          h = gname(ev.winner) + ' сломили местных ' + corner(d);
+          p = 'Квартал (' + TYPES[d.type].ru + ') перешёл под контроль. Уцелело ' + ev.survivors + ' бойцов.';
         } else {
-          h = 'ПЕРЕСТРЕЛКА ' + corner(d) + ': ' + gname(e.winner) + ' выбивают ' + gname(e.prevOwner);
-          p = 'Свидетели насчитали ' + e.sides.reduce(function (s, x) { return s + x.troops; }, 0) +
-            ' стволов. У победителя уцелело ' + e.survivors + '.';
+          h = 'ПЕРЕСТРЕЛКА ' + corner(d) + ': ' + gname(ev.winner) + ' выбивают ' + gname(ev.prevOwner);
+          p = 'Свидетели насчитали ' + ev.sides.reduce(function (sum, x) { return sum + x.troops; }, 0) + ' стволов. У победителя уцелело ' + ev.survivors + '.';
         }
         out.push({ w: mine ? 80 : 50, h: h, p: p });
-      } else if (e.type === 'capture') {
-        var d2 = G.districts[e.district];
-        out.push({ w: e.gangId === 0 ? 40 : 20, h: gname(e.gangId) + ' заняли квартал ' + corner(d2), p: 'Сопротивления никто не оказал.' });
-      } else if (e.type === 'extort') {
-        var d3 = G.districts[e.district];
-        out.push({ w: e.gangId === 0 ? 35 : 15, h: 'Лавочники ' + corner(d3) + ' платят дань ' + gname(e.gangId), p: 'Скромный конверт каждую неделю — и стёкла целы.' });
+      } else if (ev.type === 'capture') {
+        var d2 = G.districts[ev.district];
+        out.push({ w: ev.gangId === 0 ? 40 : 20, h: gname(ev.gangId) + ' заняли квартал ' + corner(d2), p: 'Сопротивления никто не оказал.' });
+      } else if (ev.type === 'extort') {
+        var d3 = G.districts[ev.district];
+        out.push({ w: ev.gangId === 0 ? 35 : 15, h: 'Лавочники ' + corner(d3) + ' платят дань ' + gname(ev.gangId), p: 'Скромный конверт каждую неделю — и стёкла целы.' });
       }
     });
     out.sort(function (a, b) { return b.w - a.w; });
@@ -569,7 +622,7 @@
     var lead = heads.shift() || { h: 'Тихая ночь в городе', p: 'Ни выстрела. Даже патрульные заскучали.' };
     var rest = heads.slice(0, 6);
     var more = heads.length - rest.length;
-    var html = '<div class="overlay"><div class="paper" role="dialog" aria-label="Итоги ночи">' +
+    elOverlay.innerHTML = '<div class="overlay"><div class="paper" role="dialog" aria-label="Итоги ночи">' +
       '<div class="mast">Городской вестник</div>' +
       '<div class="dateline"><span>Ночь ' + G.turn + '</span><span>цена 5 центов</span></div>' +
       '<h2 class="head">' + lead.h + '</h2><p class="story">' + lead.p + '</p>' +
@@ -578,10 +631,7 @@
       '<div class="foot"><span>Казна «Синдиката»: $' + G.gangs[0].cash +
       ' (' + (delta >= 0 ? '+' : '−') + '$' + Math.abs(delta) + ')</span>' +
       '<button data-close>К утру</button></div></div></div>';
-    elOverlay.innerHTML = html;
-    elOverlay.querySelector('[data-close]').addEventListener('click', function () {
-      elOverlay.innerHTML = '';
-    });
+    elOverlay.querySelector('[data-close]').addEventListener('click', function () { elOverlay.innerHTML = ''; });
   }
 
   function showEndPaper() {
@@ -613,13 +663,15 @@
       ['gangster', 'Гангстер', 'один из противников — ИИ «Капо»'],
       ['capo', 'Капо', 'все противники — ИИ «Капо» с симуляцией ходов'],
     ];
-    var html = '<div class="overlay setup"><div class="paper">' +
+    elOverlay.innerHTML = '<div class="overlay setup"><div class="paper">' +
       '<div class="mast">Сухой закон</div>' +
       '<div class="dateline"><span>город ждёт хозяина</span><span>1929</span></div>' +
-      '<p class="story">Вы — банда «Синдикат». Захватите город: все банды отдают приказы одновременно, ночь решает, чьи кварталы — чьи. Слабый может победить: в каждой перестрелке есть доля удачи.</p>' +
-      '<ul><li>Деньги — единственный ресурс: вербовка, апгрейды, лейтенанты.</li>' +
-      '<li>Лейтенант даёт +1 приказ движения за ночь.</li>' +
-      '<li>Насилие греет интерес полиции — это дорого. Коррупция охлаждает.</li></ul>' +
+      '<p class="story">Вы — банда «Синдикат». Все банды отдают приказы одновременно, вслепую; ночь решает, чьи кварталы — чьи. В каждой перестрелке есть доля удачи: слабый может победить.</p>' +
+      '<div class="howto">' +
+      '<div><b>1 · Кликайте карту</b>Свой район → цель рядом: атака, захват или дань.</div>' +
+      '<div><b>2 · Тратьте казну</b>Вербовка, апгрейды, лейтенанты (+1 приказ движения).</div>' +
+      '<div><b>3 · Жмите «В ночь»</b>Утром газета расскажет, чем всё кончилось.</div>' +
+      '</div>' +
       '<div class="lbl">Противники</div><div class="choices">' +
       diffs.map(function (d) {
         return '<button data-diff="' + d[0] + '" class="' + (setupCfg.difficulty === d[0] ? 'on' : '') + '" title="' + d[2] + '">' + d[1] + '</button>';
@@ -630,7 +682,6 @@
       }).join('') + '</div>' +
       '<div class="foot"><span>' + diffs.filter(function (d) { return d[0] === setupCfg.difficulty; })[0][2] + '</span>' +
       '<button data-start>Начать партию</button></div></div></div>';
-    elOverlay.innerHTML = html;
     elOverlay.querySelectorAll('[data-diff]').forEach(function (b) {
       b.addEventListener('click', function () { setupCfg.difficulty = b.getAttribute('data-diff'); showSetup(); });
     });
@@ -656,7 +707,7 @@
     renderAll();
   }
 
-  function renderAll() { renderMap(); renderPanel(); }
+  function renderAll() { renderMap(); renderPanel(); renderHint(); }
 
   showSetup();
 })();
